@@ -1,7 +1,8 @@
 # Release Notes
-Another day, another release. These are the release notes for the version `v2.0.2`.
+Another day, another release. These are the release notes for the version `v3.0.0`.
 
-## Bug Fixes
-* fix(LINK-4201): use the existing Key Vault when key_vault_id is set on the global module (#75) (jtsai01)([0248584](https://github.com/lacework/terraform-azure-agentless-scanning/commit/0248584c26213a1e6240f20feab6782f6b865fa9))
+## Breaking Changes
+* feat!: upgrade azurerm to v5 (CAD-2204) (Pengyuan Zhao)([5ed6ca2](https://github.com/lacework/terraform-azure-agentless-scanning/commit/5ed6ca27732fe5a4c0dac87e63af31c0ed5aafba))
 ## Other Changes
-* ci: version bump to v2.0.2-dev (Lacework)([8b6410b](https://github.com/lacework/terraform-azure-agentless-scanning/commit/8b6410b38bf0cc583ae400eeccbfd44aff82dc03))
+* ci(CAD-2204): drop existing-key-vault from CI test cases (Pengyuan Zhao)([4c4b32b](https://github.com/lacework/terraform-azure-agentless-scanning/commit/4c4b32bd51ca65c38de23fa3062a4100be0b25ba))
+* ci: version bump to v2.0.3-dev (Lacework)([ed0cbd0](https://github.com/lacework/terraform-azure-agentless-scanning/commit/ed0cbd046f6ea344a0d717828684e454e3565ed3))
