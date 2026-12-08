@@ -13,6 +13,7 @@ TEST_CASES=(
   examples/subscription-single-region
   examples/tenant-multi-region
   examples/subscription-multi-region
+  examples/existing-key-vault
 )
 
 log() {

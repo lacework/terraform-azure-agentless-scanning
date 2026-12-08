@@ -7,11 +7,11 @@ terraform {
     }
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 4.37"
+      version = "~> 5.1"
     }
     // include azapi because Azure Container App Jobs isn't yet available as a provider
     azapi = {
-      source = "Azure/azapi"
+      source  = "Azure/azapi"
       version = "~> 1.15.0"
     }
     lacework = {

@@ -31,6 +31,8 @@ terraform {
 // scanning_subscription_id below.
 provider "azurerm" {
   subscription_id = "abcd-1234"
+  # azurerm 5 registers no resource providers by default; keep the 4.x behaviour
+  resource_provider_registrations = "legacy"
   features {
     resource_group {
       // the scanner creates disks in its resource group; let `terraform destroy` remove them
@@ -53,7 +55,7 @@ resource "azurerm_key_vault" "example" {
   resource_group_name        = azurerm_resource_group.example.name
   tenant_id                  = data.azurerm_client_config.current.tenant_id
   sku_name                   = "standard"
-  enable_rbac_authorization  = true
+  rbac_authorization_enabled = true
   purge_protection_enabled   = true
   soft_delete_retention_days = 7
 }
