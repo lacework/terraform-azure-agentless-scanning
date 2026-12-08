@@ -34,6 +34,8 @@ terraform {
 // scanning_subscription_id below.
 provider "azurerm" {
   subscription_id = "abcd-1234"
+  # azurerm 5 registers no resource providers by default; keep the 4.x behaviour
+  resource_provider_registrations = "legacy"
   features {
     resource_group {
       // the scanner creates disks in its resource group; let `terraform destroy` remove them

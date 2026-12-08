@@ -16,10 +16,13 @@ The provider must:
 - use the scanning subscription. If you set `scanning_subscription_id`, the plan fails when the
   provider's subscription is different.
 - let `terraform destroy` delete the scanning resource group even if the scanner left disks in it.
+- register the resource providers the module uses, unless your subscription already has them (see
+  [Upgrading to v3](#upgrading-to-v3)).
 
 ```hcl
 provider "azurerm" {
-  subscription_id = "<scanning subscription id>"
+  subscription_id                 = "<scanning subscription id>"
+  resource_provider_registrations = "legacy"
   features {
     resource_group {
       prevent_deletion_if_contains_resources = false
@@ -36,6 +39,20 @@ The same applies if module calls deploy into different subscriptions: one aliase
 do not change, so the plan shows no changes. Apply it anyway: that apply moves the existing resources in the
 state from the provider the v1 module configured to yours. Do it on its own before you remove a region,
 or Terraform fails with "Provider configuration not present" for the removed region's resources.
+
+## Upgrading to v3
+v3 requires `azurerm` 5.1 or later; v2 required 4.x. Every module that shares the `azurerm` provider with this
+one must support 5.x as well, or `terraform init` cannot pick a version.
+
+1. Run `terraform init -upgrade`, then `terraform plan`. The plan should destroy nothing. If it replaces
+   `azurerm_storage_container.scanning`, stop: replacing it deletes the scan data and breaks the integration.
+   Version 5.1 is the minimum because earlier 5.x releases cannot read the container's v2 state.
+2. `azurerm` 5 no longer registers resource providers by default. Either set
+   `resource_provider_registrations = "legacy"` as above, which registers what `azurerm` 4 did, or register
+   `Microsoft.App`, `Microsoft.KeyVault`, `Microsoft.ManagedIdentity`, `Microsoft.Network`, `Microsoft.Storage`
+   and `Microsoft.OperationalInsights` in the scanning subscription.
+3. If you pass your own Key Vault in `key_vault_id` and manage it with Terraform, rename its
+   `enable_rbac_authorization` argument to `rbac_authorization_enabled`.
 
 ## Using an existing Key Vault
 By default the global module creates the Key Vault that holds the Lacework account and token. If your policies
@@ -83,7 +100,7 @@ All code contributions made by Lacework customers to this repo are considered â€
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.9 |
 | <a name="requirement_azapi"></a> [azapi](#requirement\_azapi) | ~> 1.15.0 |
 | <a name="requirement_azuread"></a> [azuread](#requirement\_azuread) | ~> 3.4 |
-| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | ~> 4.37 |
+| <a name="requirement_azurerm"></a> [azurerm](#requirement\_azurerm) | ~> 5.1 |
 | <a name="requirement_lacework"></a> [lacework](#requirement\_lacework) | ~> 2.0 |
 
 ## Providers
@@ -92,7 +109,7 @@ All code contributions made by Lacework customers to this repo are considered â€
 |------|---------|
 | <a name="provider_azapi"></a> [azapi](#provider\_azapi) | ~> 1.15.0 |
 | <a name="provider_azuread"></a> [azuread](#provider\_azuread) | ~> 3.4 |
-| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | ~> 4.37 |
+| <a name="provider_azurerm"></a> [azurerm](#provider\_azurerm) | ~> 5.1 |
 | <a name="provider_lacework"></a> [lacework](#provider\_lacework) | ~> 2.0 |
 | <a name="provider_random"></a> [random](#provider\_random) | n/a |
 | <a name="provider_time"></a> [time](#provider\_time) | n/a |

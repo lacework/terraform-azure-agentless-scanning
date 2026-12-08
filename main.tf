@@ -110,7 +110,7 @@ locals {
   [for obj in var.additional_environment_variables : { name = obj["name"], value = obj["value"] }])
 
   use_existing_key_vault       = var.global && length(var.key_vault_id) > 0
-  existing_key_vault_uses_rbac = local.use_existing_key_vault ? data.azurerm_key_vault.existing[0].enable_rbac_authorization : false
+  existing_key_vault_uses_rbac = local.use_existing_key_vault ? data.azurerm_key_vault.existing[0].rbac_authorization_enabled : false
 
   key_vault_id = var.global ? (
     local.use_existing_key_vault ? var.key_vault_id : azurerm_key_vault.lw_orchestrate[0].id
@@ -299,6 +299,7 @@ resource "azurerm_key_vault" "lw_orchestrate" {
   tenant_id                  = local.tenant_id
   sku_name                   = "standard"
   soft_delete_retention_days = 7
+  rbac_authorization_enabled = false
   tags                       = var.tags
 
   network_acls {
@@ -418,11 +419,10 @@ resource "azurerm_storage_account" "scanning" {
 }
 
 resource "azurerm_storage_container" "scanning" {
-  count      = var.global ? 1 : 0
-  depends_on = [azurerm_storage_account.scanning]
+  count = var.global ? 1 : 0
 
   name                  = local.blob_container_name
-  storage_account_name  = local.storage_account_name
+  storage_account_id    = azurerm_storage_account.scanning[0].id
   container_access_type = "private"
 }
 
@@ -591,6 +591,7 @@ resource "azurerm_container_app_environment" "agentless_orchestrate" {
   location                   = local.container_region
   resource_group_name        = local.scanning_resource_group_name
   tags                       = var.tags
+  logs_destination           = var.create_log_analytics_workspace ? "log-analytics" : null
   log_analytics_workspace_id = var.create_log_analytics_workspace ? azurerm_log_analytics_workspace.agentless_orchestrate[0].id : null
 }
 
