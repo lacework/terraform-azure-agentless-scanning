@@ -71,6 +71,17 @@ The Key Vault must:
 
 The scanner can read every secret in the Key Vault, so use one that is dedicated to Lacework.
 
+## Upgrading: storage lifecycle policy
+This version adds a lifecycle policy to the scanning storage account (`laceworkscan*`): scan data under
+`sidekick/work/` is deleted after 7 days, and everything else under `sidekick/` after `blob_lifecycle_rule_age`
+days (default 30). Azure allows one management policy per storage account. If the account already has one,
+`terraform apply` fails with `managementPolicies/default already exists` and leaves your policy unchanged.
+Then either:
+- keep your policy: set `blob_lifecycle_rule_age = 0` on the global module and apply again; or
+- let the module manage it: run
+  `terraform import 'module.<name>.azurerm_storage_management_policy.scanning[0]' <ID from the error>`, then apply.
+  This replaces your rules with the module's, and later manual changes to the policy are reverted on apply.
+
 ## Preflight Check
 To ensure smooth deployment, please reference our [preflight check](./preflight_check/).
 
