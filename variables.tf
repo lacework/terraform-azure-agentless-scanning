@@ -308,6 +308,16 @@ variable "storage_account_url" {
   }
 }
 
+variable "blob_lifecycle_rule_age" {
+  type        = number
+  default     = 30
+  description = "Number of days to keep agentless scan blobs in the storage account before deletion. Set to 0 to not create the storage management policy."
+  validation {
+    condition     = var.blob_lifecycle_rule_age >= 0 && floor(var.blob_lifecycle_rule_age) == var.blob_lifecycle_rule_age
+    error_message = "blob_lifecycle_rule_age must be a whole number of days, 0 or greater."
+  }
+}
+
 variable "enable_storage_infrastructure_encryption" {
   type        = bool
   description = "enable Azure storage account-level infrastructure encryption. Defaults to false"

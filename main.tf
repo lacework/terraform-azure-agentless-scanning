@@ -426,6 +426,44 @@ resource "azurerm_storage_container" "scanning" {
   container_access_type = "private"
 }
 
+# Expire scan data the same way as the AWS module's S3 lifecycle:
+# work files after 7 days, everything else sidekick writes after
+# blob_lifecycle_rule_age days (30 by default). Setting it to 0 skips the
+# policy, e.g. when the storage account already has a management policy
+# (Azure allows only one per account).
+resource "azurerm_storage_management_policy" "scanning" {
+  count              = var.global && var.blob_lifecycle_rule_age > 0 ? 1 : 0
+  storage_account_id = azurerm_storage_account.scanning[0].id
+
+  rule {
+    name    = "Work"
+    enabled = true
+    filters {
+      prefix_match = ["${local.blob_container_name}/sidekick/work/"]
+      blob_types   = ["blockBlob"]
+    }
+    actions {
+      base_blob {
+        delete_after_days_since_modification_greater_than = 7
+      }
+    }
+  }
+
+  rule {
+    name    = "All"
+    enabled = true
+    filters {
+      prefix_match = ["${local.blob_container_name}/sidekick/"]
+      blob_types   = ["blockBlob"]
+    }
+    actions {
+      base_blob {
+        delete_after_days_since_modification_greater_than = var.blob_lifecycle_rule_age
+      }
+    }
+  }
+}
+
 resource "azurerm_role_assignment" "storage_sidekick" {
   count = var.global ? 1 : 0
 
